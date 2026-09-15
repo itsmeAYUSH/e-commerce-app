@@ -1,64 +1,43 @@
 import './App.css';
 import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import { Suspense, lazy } from 'react';
 import ProtectedRoute from './components/ProtectedRoute/ProtectedRoute';
 import Loader from './components/Loader/Loader';
-import HomePages from './Pages/HomePages/HomePages';
-import Products from './Pages/Products/Products';
-import AboutUs from './Pages/AboutUs/AboutUs';
-import ContactUs from './Pages/ContactUs/ContactUs';
-import Blog from './Pages/Blog/Blog';
-import NotFound from './Pages/NotFound/NotFound';
-import Cart from './Pages/Cart/Cart';
-import Favorite from './Pages/Favorite/Favorite';
-import Categories from './Pages/Categories/Categories';
-import Checkout from './Pages/Checkout/Checkout';
-import Profile from './Pages/Profile/Profile';
-import Login from './Pages/Login/Login';
-import Signup from './Pages/Signup/Signup';
-import OrderSuccess from './Pages/OrderSuccess/OrderSuccess';
 import Header from './components/Header/Header';
 import Navbar from './components/Navbar/Navbar';
 import ScrollToTop from './components/ScrollToTop/ScrollToTop';
 import OfflineNotice from './components/OfflineNotice/OfflineNotice';
 import { CartProvider } from './store/CartContext';
 import { FavoritesProvider } from './store/FavoritesContext';
-import ProductsDetails from './Pages/ProductsDetails/ProductsDetails';
 import { useSelector, useDispatch } from 'react-redux';
 import { logout } from './Redux/Reducers/authSlice';
 
+// Code-split each page so a route only downloads the JS it needs.
+// This keeps the initial bundle small and lets pages like Checkout
+// load without pulling in heavy deps (leaflet, maps, etc.) from other routes.
+const HomePages = lazy(() => import('./Pages/HomePages/HomePages'));
+const Products = lazy(() => import('./Pages/Products/Products'));
+const AboutUs = lazy(() => import('./Pages/AboutUs/AboutUs'));
+const ContactUs = lazy(() => import('./Pages/ContactUs/ContactUs'));
+const Blog = lazy(() => import('./Pages/Blog/Blog'));
+const NotFound = lazy(() => import('./Pages/NotFound/NotFound'));
+const Cart = lazy(() => import('./Pages/Cart/Cart'));
+const Favorite = lazy(() => import('./Pages/Favorite/Favorite'));
+const Categories = lazy(() => import('./Pages/Categories/Categories'));
+const Checkout = lazy(() => import('./Pages/Checkout/Checkout'));
+const Profile = lazy(() => import('./Pages/Profile/Profile'));
+const Login = lazy(() => import('./Pages/Login/Login'));
+const Signup = lazy(() => import('./Pages/Signup/Signup'));
+const OrderSuccess = lazy(() => import('./Pages/OrderSuccess/OrderSuccess'));
+const ProductsDetails = lazy(() => import('./Pages/ProductsDetails/ProductsDetails'));
+
 const App = () => {
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
   const location = useLocation();
   const dispatch = useDispatch();
-  const backendUrl = process.env.REACT_APP_BACKEND_URL;
-
 
   const isAuthenticated = useSelector(state => state.auth.isAuthenticated);
   const user = useSelector(state => state.auth.user);
-
-  // Fetch products
-  useEffect(() => {
-    const fetchProducts = async () => {
-      setLoading(true);
-      try {
-        const response = await fetch(`${backendUrl}/api/products`);
-        if (!response.ok) {
-          throw new Error('Failed to fetch products');
-        }
-        const data = await response.json();
-        setProducts(data);
-      } catch (error) {
-        console.error(error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchProducts();
-  }, [backendUrl]);
 
   const handleLogout = () => {
     localStorage.removeItem('token');
@@ -73,14 +52,12 @@ const App = () => {
     <CartProvider>
       <FavoritesProvider>
         <div className="app">
-          {loading && !isAuthRoute && <Loader />}
-          {(isAuthRoute || !loading) && (
-            <>
-              {!isAuthRoute && <Header user={user} onLogout={handleLogout} />}
-              {!isAuthRoute && <Navbar />}
-              <ScrollToTop />
-              <OfflineNotice />
-              <Routes>
+          {!isAuthRoute && <Header user={user} onLogout={handleLogout} />}
+          {!isAuthRoute && <Navbar />}
+          <ScrollToTop />
+          <OfflineNotice />
+          <Suspense fallback={<Loader />}>
+            <Routes>
                 {/* Public Routes */}
                 <Route 
                   path="/login" 
@@ -112,7 +89,7 @@ const App = () => {
                   path="/products"
                   element={
                     <ProtectedRoute isAuthenticated={isAuthenticated}>
-                      <Products products={products} />
+                      <Products />
                     </ProtectedRoute>
                   }
                 />
@@ -198,8 +175,7 @@ const App = () => {
                 />
                 <Route path="*" element={<NotFound />} />
               </Routes>
-            </>
-          )}
+          </Suspense>
         </div>
       </FavoritesProvider>
     </CartProvider>
