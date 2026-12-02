@@ -88,6 +88,32 @@
   cursor: pointer;
 }
 
+.footerCredit {
+  background-color: #2d5356;
+  color: rgba(255, 255, 255, 0.75);
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  padding: 12px 10vw;
+  text-align: center;
+  font-size: 14px;
+}
+
+.footerCredit p {
+  margin: 0;
+}
+
+.footerCredit a {
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.footerCredit a:hover,
+.footerCredit a:focus-visible {
+  color: #d4a019;
+  text-decoration: underline;
+}
+
 .line {
   border: #e7e7e7 1px solid;
   margin: 0 10vw;

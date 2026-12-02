@@ -20,7 +20,7 @@ const HomePages = () => {
       <LatestBlog />
       <QuestionAnswer />
       <NewsLetter />
-      <Footer />
+      <Footer showCredit />
     </div>
   );
 };

@@ -4,7 +4,7 @@ import FacebookIcon from "@mui/icons-material/Facebook";
 import InstagramIcon from "@mui/icons-material/Instagram";
 import XIcon from "@mui/icons-material/X";
 
-const Footer = () => {
+const Footer = ({ showCredit = false }) => {
   return (
     <footer className={styles.footerContainer}>
       <hr className={styles.line}></hr>
@@ -57,6 +57,20 @@ const Footer = () => {
           <img src="/images/visa.jpg" alt="Visa" loading="lazy" />
         </div>
       </div>
+      {showCredit && (
+        <div className={styles.footerCredit}>
+          <p>
+            Built by{" "}
+            <a
+              href="https://ayushsagar.in"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              ayushsagar
+            </a>
+          </p>
+        </div>
+      )}
     </footer>
   );
 };
